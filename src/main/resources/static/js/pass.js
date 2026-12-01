@@ -36,7 +36,8 @@ const Pass = (() => {
                 el('dl', { class: 'pass-fields' },
                     field('Username', info.username),
                     info.group ? field('Group', info.group) : null,
-                    field('Document no.', String(info.id).padStart(6, '0')),
+                    el('div', {}, el('dt', {}, 'Document no.'),
+                        el('dd', { class: 'pass-secret' }, String(info.id).padStart(6, '0'))),
                     field('Session ends in', info.footer))),
             el('ul', { class: 'doors', 'aria-label': 'Access of this role' }, AREAS.map((a) => {
                 const open = a.roles.includes(info.role);
@@ -47,7 +48,7 @@ const Pass = (() => {
                 line1, line2));
         Reactor.mount(reactorBox, info.username, { scale: 1.15 });
         Motion.decode(line1, mrz([info.role, info.name]));
-        Motion.decode(line2, mrz([info.username, info.group, String(info.id).padStart(6, '0')]));
+        Motion.decode(line2, mrz([info.username, info.group, 'XXXXXX']));
     }
 
     return { render, mrz, svg };
