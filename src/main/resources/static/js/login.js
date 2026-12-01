@@ -34,8 +34,11 @@
 
     document.querySelectorAll('.chip').forEach((chip) => {
         chip.addEventListener('click', () => {
+            // Only the username is filled in. Passwords are never put into the page
+            // (anyone could read them in the page source).
             user.value = chip.dataset.user;
-            pass.value = chip.dataset.pass;
+            pass.value = '';
+            pass.focus();
             document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
             engrave();
             reactor.chain();
