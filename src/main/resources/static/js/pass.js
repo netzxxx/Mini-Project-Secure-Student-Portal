@@ -21,11 +21,42 @@ const Pass = (() => {
         return line.slice(0, 44).padEnd(44, '<');
     }
 
+    // ---------- hidden document number ----------
+    // The number is shown as ****** until the holder presses "Show" (like a card number
+    // in a banking app). While hidden, the real number is not on the page at all.
+    // This only protects against someone looking at the screen; it is NOT access
+    // control. Other people's data is protected by the server (Test 1).
+    const MASK = '******';
+    let numberShown = false;
+
+    function numberToggle(number, targets) {
+        const button = el('button', { type: 'button', class: 'reveal' });
+        const update = () => {
+            targets.forEach((node) => { node.textContent = numberShown ? number : MASK; });
+            button.textContent = numberShown ? 'Hide' : 'Show';
+            button.setAttribute('aria-pressed', String(numberShown));
+            button.setAttribute('aria-label', numberShown ? 'Hide document number' : 'Show document number');
+        };
+        button.addEventListener('click', () => {
+            numberShown = !numberShown;
+            update();
+        });
+        update();
+        return button;
+    }
+
     // info: { username, name, role, group, id, footer }
     function render(target, info) {
         const reactorBox = el('div', { class: 'pass-reactor' });
+        const number = String(info.id).padStart(6, '0');
         const line1 = el('span', {});
-        const line2 = el('span', {});
+        // The second line is split so that only the number part is hidden.
+        const head = mrz([info.username, info.group]).replace(/<+$/, '') + '<<';
+        const line2Head = el('span', {});
+        const line2Number = el('span', {});
+        const line2Tail = el('span', {});
+        const line2 = el('span', {}, line2Head, line2Number, line2Tail);
+        const fieldNumber = el('span', {});
         const field = (label, value) => el('div', {}, el('dt', {}, label), el('dd', {}, value));
         target.className = 'pass';
         target.replaceChildren(
@@ -37,7 +68,7 @@ const Pass = (() => {
                     field('Username', info.username),
                     info.group ? field('Group', info.group) : null,
                     el('div', {}, el('dt', {}, 'Document no.'),
-                        el('dd', { class: 'pass-secret' }, String(info.id).padStart(6, '0'))),
+                        el('dd', { class: 'pass-number' }, fieldNumber, numberToggle(number, [fieldNumber, line2Number]))),
                     field('Session ends in', info.footer))),
             el('ul', { class: 'doors', 'aria-label': 'Access of this role' }, AREAS.map((a) => {
                 const open = a.roles.includes(info.role);
@@ -48,7 +79,8 @@ const Pass = (() => {
                 line1, line2));
         Reactor.mount(reactorBox, info.username, { scale: 1.15 });
         Motion.decode(line1, mrz([info.role, info.name]));
-        Motion.decode(line2, mrz([info.username, info.group, 'XXXXXX']));
+        Motion.decode(line2Head, head);
+        Motion.decode(line2Tail, ''.padEnd(Math.max(0, 44 - head.length - MASK.length), '<'));
     }
 
     return { render, mrz, svg };

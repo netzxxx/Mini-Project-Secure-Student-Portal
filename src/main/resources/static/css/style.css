@@ -150,7 +150,6 @@ input:focus-visible, select:focus-visible { outline-offset: -1px; }
 .pass-fields { display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; margin: 1rem 0 0; }
 .pass-fields dt { font-size: .85rem; color: #ccd9ff; }
 .pass-fields dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.pass-secret { filter: blur(5px); user-select: none; }
 .doors { list-style: none; margin: 0; padding: 0; font-size: .95rem; }
 .door { display: flex; justify-content: space-between; gap: 1rem; padding: .28rem 0; color: #ccd9ff; }
 .door.open { color: #ffffff; font-weight: 600; }
@@ -160,6 +159,16 @@ input:focus-visible, select:focus-visible { outline-offset: -1px; }
     font-size: clamp(.6rem, calc((100vw - 112px) / 24.3), 2.8rem); line-height: 1.25;
 }
 :root[data-theme="dark"] .pass .mrz { background: #e6edff; }
+
+/* document number: ****** until "Show" is pressed */
+.pass-number { display: flex; align-items: center; gap: .6rem; }
+.pass .mrz span span { display: inline; }
+.reveal {
+    min-width: 3.6rem; padding: .05rem .6rem; border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px;
+    background: transparent; color: inherit; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+}
+.reveal:hover { background: rgba(255, 255, 255, .15); }
+.reveal:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 
 /* ---------- grades ---------- */
 .summary { display: flex; flex-wrap: wrap; gap: .75rem 3rem; margin-bottom: 1.25rem; }
